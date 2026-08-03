@@ -70,7 +70,7 @@ actor ConversionScheduler {
 
                         guard let outputURL = self.fileManager.resolveOutputURL(
                             for: file, strategy: config.outputStrategy,
-                            customDirectory: config.customOutputDirectory,
+                            outputDirectory: config.customOutputDirectory,
                             sourceBaseDirectory: config.sourceBaseDirectory
                         ) else {
                             await MainActor.run {

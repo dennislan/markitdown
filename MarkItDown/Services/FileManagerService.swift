@@ -58,21 +58,32 @@ struct FileManagerService {
         return items
     }
 
-    func resolveOutputURL(for file: FileItem, strategy: OutputStrategy, customDirectory: URL?, sourceBaseDirectory: URL?) -> URL? {
-        switch strategy {
-        case .sameDirectory:
-            return file.url.deletingLastPathComponent().appendingPathComponent(file.outputFileName)
+    static func isDirectoryWritable(_ url: URL) -> Bool {
+        let probeURL = url.appendingPathComponent(".markitdown-write-probe-\(UUID().uuidString)")
+        guard FileManager.default.createFile(atPath: probeURL.path, contents: Data()) else {
+            return false
+        }
+        do {
+            try FileManager.default.removeItem(at: probeURL)
+            return true
+        } catch {
+            return false
+        }
+    }
 
-        case .customDirectory:
-            guard let dir = customDirectory else { return nil }
-            return dir.appendingPathComponent(file.outputFileName)
+    func resolveOutputURL(for file: FileItem, strategy: OutputStrategy, outputDirectory: URL?, sourceBaseDirectory: URL?) -> URL? {
+        guard let outputDirectory, Self.isDirectoryWritable(outputDirectory) else { return nil }
+
+        switch strategy {
+        case .sameDirectory, .customDirectory:
+            return outputDirectory.appendingPathComponent(file.outputFileName)
 
         case .customDirectoryPreserveStructure:
-            guard let dir = customDirectory, let base = sourceBaseDirectory else { return nil }
+            guard let base = sourceBaseDirectory else { return nil }
             let relativePath = file.url.deletingLastPathComponent().path
                 .replacingOccurrences(of: base.path + "/", with: "")
                 .replacingOccurrences(of: base.path, with: "")
-            let outputDir = dir.appendingPathComponent(relativePath)
+            let outputDir = outputDirectory.appendingPathComponent(relativePath)
             try? FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
             return outputDir.appendingPathComponent(file.outputFileName)
         }
