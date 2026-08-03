@@ -7,6 +7,7 @@ class ConversionViewModel: ObservableObject {
         didSet { UserDefaults.standard.set(outputStrategy.rawValue, forKey: "outputStrategy") }
     }
     @Published var customOutputDirectory: URL?
+    @Published var authorizedOutputDirectory: URL?
     @Published var isConverting = false
     @Published var startTime: Date?
     @Published var toastMessage: String?
@@ -19,7 +20,11 @@ class ConversionViewModel: ObservableObject {
            let strategy = OutputStrategy(rawValue: saved) {
             self.outputStrategy = strategy
         }
-        if let savedPath = UserDefaults.standard.url(forKey: "customOutputDirectory") {
+        // Restore the previously chosen path for display, but never treat it as
+        // authorized — the sandbox session grant must be re-established by the user.
+        if let savedPath = UserDefaults.standard.string(forKey: "authorizedOutputDirectory") {
+            self.customOutputDirectory = URL(fileURLWithPath: savedPath)
+        } else if let savedPath = UserDefaults.standard.url(forKey: "customOutputDirectory") {
             self.customOutputDirectory = savedPath
         }
     }
@@ -88,6 +93,7 @@ class ConversionViewModel: ObservableObject {
         panel.allowsMultipleSelection = false
 
         guard panel.runModal() == .OK, let url = panel.urls.first else { return }
+        authorizedOutputDirectory = url
         addFilesFromURLs([url])
     }
 
@@ -99,6 +105,8 @@ class ConversionViewModel: ObservableObject {
 
         guard panel.runModal() == .OK, let url = panel.urls.first else { return }
         customOutputDirectory = url
+        authorizedOutputDirectory = url
+        UserDefaults.standard.set(url.path, forKey: "authorizedOutputDirectory")
         UserDefaults.standard.set(url, forKey: "customOutputDirectory")
     }
 
@@ -107,6 +115,9 @@ class ConversionViewModel: ObservableObject {
 
         let pendingFiles = files.filter { $0.status == .pending || $0.status == .failed }
         guard !pendingFiles.isEmpty else { return }
+
+        // All strategies resolve their output under the unified sandbox-authorized directory.
+        guard let outputDirectory = resolveAuthorizedOutputDirectory() else { return }
 
         isConverting = true
         startTime = Date()
@@ -118,7 +129,7 @@ class ConversionViewModel: ObservableObject {
 
         let config = ConversionConfig(
             outputStrategy: outputStrategy,
-            customOutputDirectory: customOutputDirectory,
+            customOutputDirectory: outputDirectory,
             sourceBaseDirectory: sourceBase,
             concurrency: Int(UserDefaults.standard.double(forKey: "concurrency").rounded()),
             enableLLM: advConfig.enableLLMDescription,
@@ -183,17 +194,34 @@ class ConversionViewModel: ObservableObject {
     }
 
     func openOutputFolder() {
-        switch outputStrategy {
-        case .sameDirectory:
-            if let firstCompleted = files.first(where: { $0.status == .completed && $0.outputURL != nil }),
-               let outputURL = firstCompleted.outputURL {
-                NSWorkspace.shared.activateFileViewerSelecting([outputURL])
-            }
-        case .customDirectory, .customDirectoryPreserveStructure:
-            if let dir = customOutputDirectory {
-                NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dir.path)
-            }
+        if let dir = authorizedOutputDirectory {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dir.path)
+        } else if let firstCompleted = files.first(where: { $0.status == .completed && $0.outputURL != nil }),
+                  let outputURL = firstCompleted.outputURL {
+            NSWorkspace.shared.activateFileViewerSelecting([outputURL])
         }
+    }
+
+    /// Returns the sandbox-authorized output directory, prompting the user to
+    /// select one when it is missing or no longer writable.
+    private func resolveAuthorizedOutputDirectory() -> URL? {
+        if let dir = authorizedOutputDirectory, FileManagerService.isDirectoryWritable(dir) {
+            return dir
+        }
+
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        if let dir = authorizedOutputDirectory, !FileManagerService.isDirectoryWritable(dir) {
+            alert.messageText = String(localized: "Output directory is not accessible. Please choose it again.")
+        } else {
+            alert.messageText = String(localized: "An output directory is required before conversion.")
+        }
+        alert.addButton(withTitle: String(localized: "Choose Output Folder"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        if alert.runModal() == .alertFirstButtonReturn {
+            selectOutputDirectory()
+        }
+        return nil
     }
 
     private func showToast(_ message: String) {
