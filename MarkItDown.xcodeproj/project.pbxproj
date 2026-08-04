@@ -28,6 +28,15 @@
 		E3E2CE8D61A0F802B07B1032 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246EAE3CBFC839D6AA17A3A3 /* NotificationService.swift */; };
 		EB216FCFA15A62E6CAD12B80 /* FileManagerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CE6FC10522FEC75DD7992E /* FileManagerService.swift */; };
 		ECDC401A4E58FFA009E84AC4 /* MarkItDownApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A3141C5DCDD5022DA0869D /* MarkItDownApp.swift */; };
+		D1E2F3A4B5C60718293A4B5C6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C6 /* Localizable.xcstrings */; };
+		E2F3A4B5C60718293A4B5C6D7 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C3D4E5F60718293A4B5C6D7E8 /* InfoPlist.strings */; };
+		F3A4B5C60718293A4B5C6D7E8 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = E5F60718293A4B5C6D7E8F9A0 /* InfoPlist.strings */; };
+		A4B5C60718293A4B5C6D7E8F9 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0718293A4B5C6D7E8F9A0B1C2D /* InfoPlist.strings */; };
+		B5C60718293A4B5C6D7E8F9A0 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 293A4B5C6D7E8F9A0B1C2D3E4F /* InfoPlist.strings */; };
+		C60718293A4B5C6D7E8F9A0B1 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4B5C6D7E8F9A0B1C2D3E4F5A6B /* InfoPlist.strings */; };
+		D718293A4B5C6D7E8F9A0B1C2 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6D7E8F9A0B1C2D3E4F5A6B7C8D /* InfoPlist.strings */; };
+		E8293A4B5C6D7E8F9A0B1C2D3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8F9A0B1C2D3E4F5A6B7C8D9E0F /* InfoPlist.strings */; };
+		F93A4B5C6D7E8F9A0B1C2D3E4 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0B1C2D3E4F5A6B7C8D9E0F1A2B /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +64,15 @@
 		E3D08E06FEC0B86BC456A72F /* DropZoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropZoneView.swift; sourceTree = "<group>"; };
 		F14F7A9AFD3014C40DB33DFB /* ConversionScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionScheduler.swift; sourceTree = "<group>"; };
 		F3D2B5CE536387FCFF6553BF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5C6 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		C3D4E5F60718293A4B5C6D7E8 /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "en.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		E5F60718293A4B5C6D7E8F9A0 /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		0718293A4B5C6D7E8F9A0B1C2D /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		293A4B5C6D7E8F9A0B1C2D3E4F /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "ja.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		4B5C6D7E8F9A0B1C2D3E4F5A6B /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "ko.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		6D7E8F9A0B1C2D3E4F5A6B7C8D /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "fr.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		8F9A0B1C2D3E4F5A6B7C8D9E0F /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "de.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		0B1C2D3E4F5A6B7C8D9E0F1A2B /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = "es.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -148,6 +166,15 @@
 				F3D2B5CE536387FCFF6553BF /* Assets.xcassets */,
 				6EDE16FAEE4D57A9A571131A /* MarkItDown.entitlements */,
 				82C8097968E5A6931B3774D7 /* PptConverter.py */,
+				A1B2C3D4E5F60718293A4B5C6 /* Localizable.xcstrings */,
+				C3D4E5F60718293A4B5C6D7E8 /* InfoPlist.strings */,
+				E5F60718293A4B5C6D7E8F9A0 /* InfoPlist.strings */,
+				0718293A4B5C6D7E8F9A0B1C2D /* InfoPlist.strings */,
+				293A4B5C6D7E8F9A0B1C2D3E4F /* InfoPlist.strings */,
+				4B5C6D7E8F9A0B1C2D3E4F5A6B /* InfoPlist.strings */,
+				6D7E8F9A0B1C2D3E4F5A6B7C8D /* InfoPlist.strings */,
+				8F9A0B1C2D3E4F5A6B7C8D9E0F /* InfoPlist.strings */,
+				0B1C2D3E4F5A6B7C8D9E0F1A2B /* InfoPlist.strings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -191,10 +218,17 @@
 			buildConfigurationList = 5193567235494F50F8C4998D /* Build configuration list for PBXProject "MarkItDown" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (
-				Base,
-				en,
-			);
+		knownRegions = (
+			Base,
+			en,
+			zh-Hans,
+			zh-Hant,
+			ja,
+			ko,
+			fr,
+			de,
+			es,
+		);
 			mainGroup = 17E6247C67762F1CDC942B3A;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
@@ -214,6 +248,15 @@
 			files = (
 				654B233515BE6C9098118EE1 /* Assets.xcassets in Resources */,
 				1B03B86A8FE0262354322491 /* PptConverter.py in Resources */,
+				D1E2F3A4B5C60718293A4B5C6 /* Localizable.xcstrings in Resources */,
+				E2F3A4B5C60718293A4B5C6D7 /* InfoPlist.strings in Resources */,
+				F3A4B5C60718293A4B5C6D7E8 /* InfoPlist.strings in Resources */,
+				A4B5C60718293A4B5C6D7E8F9 /* InfoPlist.strings in Resources */,
+				B5C60718293A4B5C6D7E8F9A0 /* InfoPlist.strings in Resources */,
+				C60718293A4B5C6D7E8F9A0B1 /* InfoPlist.strings in Resources */,
+				D718293A4B5C6D7E8F9A0B1C2 /* InfoPlist.strings in Resources */,
+				E8293A4B5C6D7E8F9A0B1C2D3 /* InfoPlist.strings in Resources */,
+				F93A4B5C6D7E8F9A0B1C2D3E4 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
