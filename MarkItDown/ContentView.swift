@@ -113,17 +113,21 @@ struct ContentView: View {
                     .lineLimit(1)
             }
 
-            Button {
-                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-            } label: {
-                Image(systemName: "gearshape")
-            }
+            settingsButton
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(.regularMaterial)
     }
 
+    @ViewBuilder
+    private var settingsButton: some View {
+        if #available(macOS 14.0, *) {
+            ModernSettingsButton()
+        } else {
+            LegacySettingsButton()
+        }
+    }
     private var emptyState: some View {
         VStack(spacing: 8) {
             Image(systemName: "square.and.arrow.down")
@@ -209,4 +213,27 @@ struct ContentView: View {
 
 extension String: @retroactive Identifiable {
     public var id: String { self }
+}
+
+@available(macOS 14.0, *)
+private struct ModernSettingsButton: View {
+    @Environment(\.openSettings) private var openSettings
+
+    var body: some View {
+        Button {
+            openSettings()
+        } label: {
+            Image(systemName: "gearshape")
+        }
+    }
+}
+
+private struct LegacySettingsButton: View {
+    var body: some View {
+        Button {
+            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        } label: {
+            Image(systemName: "gearshape")
+        }
+    }
 }
