@@ -466,7 +466,8 @@ actor MarkItDownProxy {
             try process.run()
         } catch {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n无法启动 textutil: \(error.localizedDescription)"
+                String(localized: "File: \(filePath)") + "\n" +
+                String(localized: "Could not launch textutil: \(error.localizedDescription)")
             )
         }
 
@@ -478,15 +479,16 @@ actor MarkItDownProxy {
 
         if process.terminationStatus != 0 {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n" +
-                "textutil 失败 (退出码: \(process.terminationStatus))\n" +
+                String(localized: "File: \(filePath)") + "\n" +
+                String(format: String(localized: "textutil failed (exit code: %d)"), process.terminationStatus) + "\n" +
                 (errorOutput.isEmpty ? "" : "stderr:\n\(errorOutput.prefix(500))")
             )
         }
 
         guard let output = String(data: outputData, encoding: .utf8) else {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n无法解码 textutil 输出"
+                String(localized: "File: \(filePath)") + "\n" +
+                String(localized: "Could not decode textutil output")
             )
         }
 
@@ -538,7 +540,8 @@ actor MarkItDownProxy {
     private nonisolated func ocrPDFWithVision(filePath: String) throws -> String {
         guard let document = PDFDocument(url: URL(fileURLWithPath: filePath)) else {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n无法打开 PDF 进行 OCR"
+                String(localized: "File: \(filePath)") + "\n" +
+                String(localized: "Could not open PDF for OCR")
             )
         }
 
@@ -570,7 +573,8 @@ actor MarkItDownProxy {
 
         if pageTexts.isEmpty {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\nOCR 未识别到文本"
+                String(localized: "File: \(filePath)") + "\n" +
+                String(localized: "OCR found no text")
             )
         }
         return pageTexts.joined(separator: "\n\n---\n\n")
@@ -596,7 +600,8 @@ actor MarkItDownProxy {
     ) throws -> String {
         guard let converterSourcePath else {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n未找到 \(converterModule).py，无法转换该文件"
+                String(localized: "File: \(filePath)") + "\n" +
+                String(localized: "Converter \(converterModule).py not found; cannot convert this file")
             )
         }
 
@@ -706,11 +711,11 @@ actor MarkItDownProxy {
             try process.run()
         } catch {
             let hint = pythonURL.path.contains("Contents/Resources")
-                ? "\n\n请重新构建应用 (Product → Build) 以确保 Python 环境已正确嵌入。"
-                : "\n\n请确认 markitdown-env 已正确安装"
+                ? "\n\n" + String(localized: "Please rebuild the app (Product → Build) to ensure the Python runtime is embedded")
+                : "\n\n" + String(localized: "Please verify markitdown-env is installed correctly")
             throw MarkItDownError.conversionFailed(
-                "无法启动 Python 进程: \(error.localizedDescription)\n" +
-                "Python 路径: \(pythonURL.path)\(hint)"
+                String(localized: "Could not launch Python process: \(error.localizedDescription)") + "\n" +
+                String(localized: "Python path: \(pythonURL.path)") + hint
             )
         }
 
@@ -729,23 +734,24 @@ actor MarkItDownProxy {
             let lines = errorOutput.components(separatedBy: "\n").filter { !$0.isEmpty }
             let lastLines = lines.suffix(10).joined(separator: "\n")
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n" +
-                "退出码: \(process.terminationStatus)\n" +
-                (lastLines.isEmpty ? "" : "Python 错误:\n\(lastLines)")
+                String(localized: "File: \(filePath)") + "\n" +
+                String(format: String(localized: "Exit code: %d"), process.terminationStatus) + "\n" +
+                (lastLines.isEmpty ? "" : String(localized: "Python error: \(lastLines)"))
             )
         }
 
         if !errorOutput.isEmpty, let output = String(data: outputData, encoding: .utf8), output.isEmpty {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n" +
-                "转换输出为空\n" +
+                String(localized: "File: \(filePath)") + "\n" +
+                String(localized: "Conversion output was empty") + "\n" +
                 "stderr:\n\(errorOutput.prefix(500))"
             )
         }
 
         guard let output = String(data: outputData, encoding: .utf8) else {
             throw MarkItDownError.conversionFailed(
-                "文件: \(filePath)\n无法解码 Python 输出 (stdout size: \(outputData.count) bytes)"
+                String(localized: "File: \(filePath)") + "\n" +
+                String(format: String(localized: "Could not decode Python output (stdout size: %d bytes)"), Int32(outputData.count))
             )
         }
 
@@ -761,8 +767,8 @@ enum MarkItDownError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .conversionFailed(let msg): return msg
-        case .pythonNotFound: return "未找到 Python 运行时，请确认 markitdown-env 已安装"
-        case .invalidInput: return "无效输入"
+        case .pythonNotFound: return String(localized: "Python runtime not found. Verify markitdown-env is installed")
+        case .invalidInput: return String(localized: "Invalid input")
         }
     }
 }

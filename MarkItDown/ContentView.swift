@@ -36,10 +36,10 @@ struct ContentView: View {
         .sheet(item: $previewText) { text in
             VStack(spacing: 0) {
                 HStack {
-                    Text(previewFileName ?? "Markdown 预览")
+                    Text(previewFileName ?? String(localized: "Markdown Preview"))
                         .font(.headline)
                     Spacer()
-                    Button("关闭") {
+                    Button("Close") {
                         previewText = nil
                         previewFileName = nil
                     }
@@ -80,21 +80,21 @@ struct ContentView: View {
             Button {
                 viewModel.selectFiles()
             } label: {
-                Label("选择文件", systemImage: "square.and.arrow.down")
+                Label("Select Files", systemImage: "square.and.arrow.down")
             }
 
             Button {
                 viewModel.selectFolder()
             } label: {
-                Label("选择文件夹", systemImage: "folder.badge.plus")
+                Label("Select Folder", systemImage: "folder.badge.plus")
             }
 
             Spacer()
 
-            Picker("输出策略", selection: $viewModel.outputStrategy) {
-                Text("原目录输出").tag(OutputStrategy.sameDirectory)
-                Text("自定义目录").tag(OutputStrategy.customDirectory)
-                Text("自定义+保留结构").tag(OutputStrategy.customDirectoryPreserveStructure)
+            Picker("Output Strategy", selection: $viewModel.outputStrategy) {
+                Text("Original Directory").tag(OutputStrategy.sameDirectory)
+                Text("Custom Directory").tag(OutputStrategy.customDirectory)
+                Text("Custom Directory + Preserve Structure").tag(OutputStrategy.customDirectoryPreserveStructure)
             }
             .frame(width: 200)
 
@@ -131,10 +131,12 @@ struct ContentView: View {
                 .foregroundColor(previewDragOver ? .accentColor : .secondary)
                 .scaleEffect(previewDragOver ? 1.1 : 1.0)
 
-            Text("暂无文件")
+            Text("No Files")
                 .font(.title3)
                 .foregroundColor(previewDragOver ? .accentColor : .secondary)
-            Text(previewDragOver ? "松开以添加文件" : "拖放文件或点击顶部\"选择文件\"按钮添加")
+            Text(previewDragOver
+                ? String(localized: "Release to Add Files")
+                : String(localized: "Drag and drop files, or click \"Select Files\" to add"))
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
@@ -157,17 +159,17 @@ struct ContentView: View {
             Spacer()
 
             if viewModel.isConverting {
-                Text("用时: \(viewModel.elapsedTimeString)")
+                Text("Elapsed: \(viewModel.elapsedTimeString)")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
 
-            Button("清空列表") {
+            Button("Clear List") {
                 viewModel.clearFiles()
             }
             .disabled(viewModel.files.isEmpty)
 
-            Button(viewModel.isConverting ? "转换中..." : "全部转换") {
+            Button(viewModel.isConverting ? String(localized: "Converting…") : String(localized: "Convert All")) {
                 viewModel.startConversion()
             }
             .disabled(viewModel.files.isEmpty || viewModel.isConverting)

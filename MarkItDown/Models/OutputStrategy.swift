@@ -7,9 +7,9 @@ enum OutputStrategy: String, CaseIterable, Codable {
 
     var displayName: String {
         switch self {
-        case .sameDirectory: return "原目录输出"
-        case .customDirectory: return "自定义目录"
-        case .customDirectoryPreserveStructure: return "自定义+保留结构"
+        case .sameDirectory: return String(localized: "Original Directory")
+        case .customDirectory: return String(localized: "Custom Directory")
+        case .customDirectoryPreserveStructure: return String(localized: "Custom Directory + Preserve Structure")
         }
     }
 }

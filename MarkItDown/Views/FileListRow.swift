@@ -50,7 +50,7 @@ struct FileListRow: View {
                                 Image(systemName: "eye")
                             }
                             .buttonStyle(.borderless)
-                            .help("预览")
+                            .help("Preview")
 
                             Button {
                                 NSWorkspace.shared.activateFileViewerSelecting([outputURL])
@@ -58,7 +58,7 @@ struct FileListRow: View {
                                 Image(systemName: "folder")
                             }
                             .buttonStyle(.borderless)
-                            .help("在 Finder 中显示")
+                            .help("Reveal in Finder")
                         }
 
                         if file.status == .failed {
@@ -68,7 +68,7 @@ struct FileListRow: View {
                                 Image(systemName: "info.circle")
                             }
                             .buttonStyle(.borderless)
-                            .help("查看错误详情")
+                            .help("Show Error Details")
 
                             Button {
                                 viewModel.retryFile(file)
@@ -76,7 +76,7 @@ struct FileListRow: View {
                                 Image(systemName: "arrow.clockwise")
                             }
                             .buttonStyle(.borderless)
-                            .help("重试")
+                            .help("Retry")
                         }
 
                         Button {
@@ -85,7 +85,7 @@ struct FileListRow: View {
                             Image(systemName: "xmark")
                         }
                         .buttonStyle(.borderless)
-                        .help("移除")
+                        .help("Remove")
                     }
                     .transition(.opacity)
                 }
@@ -110,12 +110,12 @@ struct FileListRow: View {
                 .font(.system(size: 12))
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("转换失败原因")
+                Text("Conversion Failed")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundColor(.secondary)
 
                 ScrollView {
-                    Text(file.errorMessage ?? "未知错误")
+                    Text(file.errorMessage ?? String(localized: "Unknown Error"))
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundColor(.red.opacity(0.9))
                         .textSelection(.enabled)
@@ -134,7 +134,7 @@ struct FileListRow: View {
                     .font(.system(size: 11))
             }
             .buttonStyle(.borderless)
-            .help("复制错误信息")
+            .help("Copy Error Message")
         }
         .padding(10)
         .background(Color.red.opacity(0.06))

@@ -74,7 +74,7 @@ actor ConversionScheduler {
                             sourceBaseDirectory: config.sourceBaseDirectory
                         ) else {
                             await MainActor.run {
-                                onStatusUpdate(file.id, .failed, nil, "无法确定输出路径")
+                                onStatusUpdate(file.id, .failed, nil, String(localized: "Could not determine output path"))
                             }
                             return
                         }

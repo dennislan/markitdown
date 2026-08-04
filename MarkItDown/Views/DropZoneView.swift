@@ -12,7 +12,7 @@ struct DropZoneView: View {
                 .foregroundColor(isTargeted ? .accentColor : .secondary)
                 .scaleEffect(isTargeted ? 1.1 : 1.0)
 
-            Text(isTargeted ? "松开以添加文件" : "将文件拖放到此处")
+            Text(isTargeted ? String(localized: "Release to Add Files") : String(localized: "Drop files here"))
                 .font(.subheadline)
                 .foregroundColor(isTargeted ? .accentColor : .secondary)
         }

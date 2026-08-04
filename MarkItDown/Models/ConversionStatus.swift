@@ -26,10 +26,10 @@ enum ConversionStatus: Equatable {
 
     var label: String {
         switch self {
-        case .pending: return "待转换"
-        case .converting: return "转换中"
-        case .completed: return "已完成"
-        case .failed: return "失败"
+        case .pending: return String(localized: "Pending")
+        case .converting: return String(localized: "Converting")
+        case .completed: return String(localized: "Completed")
+        case .failed: return String(localized: "Failed")
         }
     }
 }

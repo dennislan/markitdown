@@ -40,11 +40,11 @@ class ConversionViewModel: ObservableObject {
         let failed = files.filter { $0.status == .failed }.count
         let total = files.count
         if total == 0 { return "" }
-        var text = "\(completed)/\(total) 已完成"
-        if failed > 0 { text += " (\(failed) 失败)" }
+        var text = String(localized: "\(completed)/\(total) completed")
+        if failed > 0 { text += String(localized: " (\(failed) failed)") }
         if isConverting {
             let pct = Int(progress * 100)
-            text += " (\(pct)%)"
+            text += String(localized: " (\(pct)%)")
         }
         return text
     }
@@ -64,13 +64,13 @@ class ConversionViewModel: ObservableObject {
 
         if uniqueItems.count < newItems.count {
             let skipped = newItems.count - uniqueItems.count
-            showToast("已跳过 \(skipped) 个重复文件")
+            showToast(String(localized: "Skipped \(skipped) duplicate files"))
         }
 
         let validItems = uniqueItems.filter { FileManagerService.isSupportedFormat($0.url) }
         let unsupportedSkipped = uniqueItems.count - validItems.count
         if unsupportedSkipped > 0 {
-            showToast("已跳过 \(unsupportedSkipped) 个不支持的格式")
+            showToast(String(localized: "Skipped \(unsupportedSkipped) unsupported formats"))
         }
 
         files.append(contentsOf: validItems)
@@ -163,7 +163,7 @@ class ConversionViewModel: ObservableObject {
                     if UserDefaults.standard.bool(forKey: "sendNotification") {
                         let completed = self.files.filter { $0.status == .completed }.count
                         let failed = self.files.filter { $0.status == .failed }.count
-                        NotificationService.send(title: "转换完成", body: "成功 \(completed) 个" + (failed > 0 ? "，失败 \(failed) 个" : ""))
+                        NotificationService.send(title: String(localized: "Conversion Finished"), body: String(localized: "Succeeded: \(completed)") + (failed > 0 ? ", " + String(localized: "Failed: \(failed)") : ""))
                     }
                 }
             }

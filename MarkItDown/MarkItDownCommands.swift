@@ -5,25 +5,25 @@ struct MarkItDownCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("打开文件...") {
+            Button("Open Files…") {
                 viewModel.selectFiles()
             }
             .keyboardShortcut("o", modifiers: .command)
 
-            Button("打开文件夹...") {
+            Button("Open Folder…") {
                 viewModel.selectFolder()
             }
             .keyboardShortcut("o", modifiers: [.command, .shift])
         }
 
-        CommandMenu("转换") {
-            Button("开始转换") {
+        CommandMenu("Convert") {
+            Button("Start Conversion") {
                 viewModel.startConversion()
             }
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(viewModel.files.isEmpty || viewModel.isConverting)
 
-            Button("清空列表") {
+            Button("Clear List") {
                 viewModel.clearFiles()
             }
             .keyboardShortcut(.delete, modifiers: .command)
