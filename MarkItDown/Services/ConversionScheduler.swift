@@ -100,7 +100,6 @@ actor ConversionScheduler {
     ) async throws -> String {
         // If any advanced option is enabled, use the advanced path
         let anyAdvancedEnabled = config.enableLLM && config.llmApiKey != nil && !config.llmApiKey!.isEmpty
-            || config.enableOCR
             || (config.enableAzure && config.azureApiKey != nil && !config.azureApiKey!.isEmpty)
 
         if anyAdvancedEnabled {
@@ -118,6 +117,6 @@ actor ConversionScheduler {
         }
 
         // Fallback to basic conversion
-        return try await self.proxy.convertFile(filePath)
+        return try await self.proxy.convertFile(filePath, enableOCR: config.enableOCR)
     }
 }

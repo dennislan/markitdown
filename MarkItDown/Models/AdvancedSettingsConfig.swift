@@ -54,15 +54,13 @@ struct AdvancedSettingsConfig {
 
     // MARK: - OCR Plugin
 
-    /// Whether the OCR plugin is enabled.
+    /// Whether on-device Vision OCR fallback is enabled.
     var enableOCR: Bool {
-        get { UserDefaults.standard.bool(forKey: UDKey.enableOCR.rawValue) }
+        get {
+            if UserDefaults.standard.object(forKey: UDKey.enableOCR.rawValue) == nil { return true }
+            return UserDefaults.standard.bool(forKey: UDKey.enableOCR.rawValue)
+        }
         set { UserDefaults.standard.set(newValue, forKey: UDKey.enableOCR.rawValue) }
-    }
-
-    /// Checks whether the markitdown-ocr Python package is available in the current environment.
-    var ocrPackageInstalled: Bool {
-        _checkPackageInstalled("markitdown_ocr")
     }
 
     // MARK: - Azure Document Intelligence
@@ -125,17 +123,5 @@ struct AdvancedSettingsConfig {
     private func _deleteFromKeychain(key: String) {
         let fullKey = keychainKey(for: key)
         _ = KeychainHelper.delete(key: fullKey)
-    }
-
-    private func _checkPackageInstalled(_ packageName: String) -> Bool {
-        // Attempt a quick Python check to see if the package can be imported
-        guard let pythonURL = MarkItDownProxy.pythonBinaryURL() else { return false }
-        do {
-            let script = "import importlib; print(importlib.util.find_spec(\"\(packageName)\") is not None)"
-            let output = try MarkItDownProxy.runSilentPython(pythonURL: pythonURL, script: script)
-            return output.trimmingCharacters(in: .whitespacesAndNewlines) == "True"
-        } catch {
-            return false
-        }
     }
 }

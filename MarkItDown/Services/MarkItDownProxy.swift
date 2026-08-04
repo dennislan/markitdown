@@ -101,14 +101,14 @@ actor MarkItDownProxy {
 
     // MARK: - Public async entry points (capture actor state, dispatch to nonisolated workers)
 
-    func convertFile(_ filePath: String) async throws -> String {
+    func convertFile(_ filePath: String, enableOCR: Bool = false) async throws -> String {
         let pyURL = pythonURL
         let spPath = sitePackagesPath
         let pptPath = pptConverterPath
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    let result = try self._runConvert(filePath: filePath, pythonURL: pyURL, sitePackagesPath: spPath, pptConverterPath: pptPath)
+                    let result = try self._runConvert(filePath: filePath, enableOCR: enableOCR, pythonURL: pyURL, sitePackagesPath: spPath, pptConverterPath: pptPath)
                     continuation.resume(returning: result)
                 } catch {
                     continuation.resume(throwing: error)
@@ -172,40 +172,11 @@ actor MarkItDownProxy {
         }
     }
 
-    // MARK: - Static helpers (for AdvancedSettingsConfig)
-
-    static func pythonBinaryURL() -> URL? {
-        resolveRuntime()?.pythonURL
-    }
-
-    static func runSilentPython(pythonURL: URL, script: String) throws -> String {
-        let process = Process()
-        process.executableURL = pythonURL
-        process.arguments = ["-c", script]
-
-        let stdout = Pipe()
-        let stderr = Pipe()
-        process.standardOutput = stdout
-        process.standardError = stderr
-
-        try process.run()
-        let outputData = stdout.fileHandleForReading.readDataToEndOfFile()
-        let errorData = stderr.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-
-        let errorOutput = String(data: errorData, encoding: .utf8) ?? ""
-
-        if process.terminationStatus != 0 {
-            throw MarkItDownError.conversionFailed("Python error: \(errorOutput)")
-        }
-
-        return String(data: outputData, encoding: .utf8) ?? ""
-    }
-
     // MARK: - Nonisolated private conversion implementations
 
     private nonisolated func _runConvert(
         filePath: String,
+        enableOCR: Bool,
         pythonURL: URL,
         sitePackagesPath: String,
         pptConverterPath: String?
@@ -228,7 +199,6 @@ actor MarkItDownProxy {
                 enableLLM: false,
                 llmApiKey: nil,
                 llmModel: "",
-                enableOCR: false,
                 enableAzure: false,
                 azureEndpoint: nil,
                 azureApiKey: nil,
@@ -253,7 +223,7 @@ actor MarkItDownProxy {
         let script = parts.joined(separator: "\n")
         let output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL)
         if filePath.lowercased().hasSuffix(".pdf") {
-            return try postProcessPDFResult(output, filePath: filePath)
+            return try postProcessPDFResult(output, filePath: filePath, enableOCR: enableOCR)
         }
         return output
     }
@@ -284,7 +254,6 @@ actor MarkItDownProxy {
                 enableLLM: true,
                 llmApiKey: apiKey,
                 llmModel: model,
-                enableOCR: false,
                 enableAzure: false,
                 azureEndpoint: nil,
                 azureApiKey: nil,
@@ -324,7 +293,7 @@ actor MarkItDownProxy {
         let script = parts.joined(separator: "\n")
         let output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL)
         if filePath.lowercased().hasSuffix(".pdf") {
-            return try postProcessPDFResult(output, filePath: filePath)
+            return try postProcessPDFResult(output, filePath: filePath, enableOCR: false)
         }
         return output
     }
@@ -361,7 +330,6 @@ actor MarkItDownProxy {
                 enableLLM: enableLLM,
                 llmApiKey: llmApiKey,
                 llmModel: llmModel,
-                enableOCR: enableOCR,
                 enableAzure: enableAzure,
                 azureEndpoint: azureEndpoint,
                 azureApiKey: azureApiKey,
@@ -410,11 +378,6 @@ actor MarkItDownProxy {
             parts.append(")")
         }
 
-        // --- OCR Plugin ---
-        if enableOCR {
-            kwargs.append("enable_plugins=True")
-        }
-
         // Build the MarkItDown constructor call
         if kwargs.isEmpty {
             parts.append("md = MarkItDown(enable_plugins=False)")
@@ -446,7 +409,7 @@ actor MarkItDownProxy {
         let script = parts.joined(separator: "\n")
         let output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL)
         if filePath.lowercased().hasSuffix(".pdf") {
-            return try postProcessPDFResult(output, filePath: filePath)
+            return try postProcessPDFResult(output, filePath: filePath, enableOCR: enableOCR)
         }
         return output
     }
@@ -523,7 +486,8 @@ actor MarkItDownProxy {
     /// Post-processes PDF conversion output. Garbled or empty extractions are
     /// retried via on-device Vision OCR (PDFKit rendering + VNRecognizeTextRequest).
     /// Returns the original output when OCR is unavailable or still fails.
-    private nonisolated func postProcessPDFResult(_ text: String, filePath: String) throws -> String {
+    private nonisolated func postProcessPDFResult(_ text: String, filePath: String, enableOCR: Bool) throws -> String {
+        guard enableOCR else { return text }
         guard isGarbledPDFText(text) else { return text }
         do {
             let ocrText = try ocrPDFWithVision(filePath: filePath)
@@ -590,7 +554,6 @@ actor MarkItDownProxy {
         enableLLM: Bool,
         llmApiKey: String?,
         llmModel: String,
-        enableOCR: Bool,
         enableAzure: Bool,
         azureEndpoint: String?,
         azureApiKey: String?,
@@ -648,10 +611,6 @@ actor MarkItDownProxy {
             parts.append("    endpoint=\"\(escapedEndpoint)\",")
             parts.append("    credential=AzureKeyCredential(\"\(escapedAzureKey)\")")
             parts.append(")")
-        }
-
-        if enableOCR {
-            kwargs.append("enable_plugins=True")
         }
 
         if kwargs.isEmpty {

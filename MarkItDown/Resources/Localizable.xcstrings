@@ -573,58 +573,6 @@
         }
       }
     },
-    "Checking for markitdown-ocr package…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr-Paket wird geprüft…"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking for markitdown-ocr package…"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprobando el paquete markitdown-ocr…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification du paquet markitdown-ocr…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr パッケージを確認しています…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr 패키지를 확인하는 중…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在检测 markitdown-ocr 包…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在偵測 markitdown-ocr 套件…"
-          }
-        }
-      }
-    },
     "Choose Output Folder": {
       "localizations": {
         "de": {
@@ -3433,6 +3381,58 @@
         }
       }
     },
+    "Recovers text from scanned or garbled PDFs using on-device Vision OCR.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stellt Text aus gescannten oder fehlerhaften PDFs mithilfe der integrierten Vision-OCR wieder her."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovers text from scanned or garbled PDFs using on-device Vision OCR."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recupera texto de PDFs escaneados o dañados mediante la función OCR de Vision integrada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récupère le texte de PDF numérisés ou corrompus à l'aide de la fonction OCR Vision intégrée."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキャンまたは破損したPDFから、内蔵のVision OCRを使用してテキストを復元します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스캔되었거나 손상된 PDF에서 내장 Vision OCR을 사용하여 텍스트를 복구합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用设备内置的 Vision OCR 从扫描件或乱码 PDF 中恢复文本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用裝置內建的 Vision OCR 從掃描件或亂碼 PDF 中還原文字。"
+          }
+        }
+      }
+    },
     "Release to Add Files": {
       "localizations": {
         "de": {
@@ -4209,110 +4209,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "例如：https://<your-resource>.cognitiveservices.azure.com"
-          }
-        }
-      }
-    },
-    "markitdown-ocr package is installed and ready": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr-Paket ist installiert und bereit"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr package is installed and ready"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El paquete markitdown-ocr está instalado y listo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le paquet markitdown-ocr est installé et prêt"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr パッケージはインストール済みです"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr 패키지가 설치되어 사용할 수 있습니다"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr 包已安装并可用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr 套件已安裝並可使用"
-          }
-        }
-      }
-    },
-    "markitdown-ocr package not found. Install it and restart for settings to take effect.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr-Paket nicht gefunden. Installieren Sie es und starten Sie neu, damit die Einstellungen wirksam werden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr package not found. Install it and restart for settings to take effect."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se encontró el paquete markitdown-ocr. Instálelo y reinicie para que la configuración surta efecto."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paquet markitdown-ocr introuvable. Installez-le et redémarrez pour que les réglages prennent effet."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr パッケージが見つかりません。インストールして再起動すると設定が有効になります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "markitdown-ocr 패키지를 찾을 수 없습니다. 설치 후 다시 시작하면 설정이 적용됩니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未检测到 markitdown-ocr 包。安装后重启设置生效。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "找不到 markitdown-ocr 套件。安裝後重新啟動即可生效。"
           }
         }
       }

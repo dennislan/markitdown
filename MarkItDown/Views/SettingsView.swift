@@ -8,10 +8,6 @@ struct SettingsView: View {
 
     @State private var config = AdvancedSettingsConfig()
 
-    // Track whether OCR package was detected on last check
-    @State private var ocrDetected: Bool = false
-    @State private var checkingOCR: Bool = false
-
     var body: some View {
         TabView {
             generalTab
@@ -21,10 +17,6 @@ struct SettingsView: View {
                 .tabItem { Label("Advanced", systemImage: "slider.horizontal.3") }
         }
         .frame(minWidth: 470, idealWidth: 470, minHeight: 420, idealHeight: 440)
-        .onAppear {
-            // Re-check OCR on settings open since packages may have changed
-            checkOCRPackage()
-        }
     }
 
     // MARK: - General Tab
@@ -110,23 +102,8 @@ struct SettingsView: View {
             // OCR Plugin
             Section {
                 Toggle("Enable", isOn: $config.enableOCR)
-                    .disabled(!ocrDetected)
-
-                if checkingOCR {
-                    HStack(spacing: 6) {
-                        ProgressView()
-                            .scaleEffect(0.8)
-                        Text("Checking for markitdown-ocr package…")
-                            .font(.caption)
-                    }
-                    .foregroundColor(.secondary)
-                } else if !ocrDetected {
-                    SettingsStatusRow(level: .info,
-                                      text: "markitdown-ocr package not found. Install it and restart for settings to take effect.")
-                } else {
-                    SettingsStatusRow(level: .success,
-                                      text: "markitdown-ocr package is installed and ready")
-                }
+            } footer: {
+                Text("Recovers text from scanned or garbled PDFs using on-device Vision OCR.")
             }
 
             // Azure Document Intelligence
@@ -158,22 +135,6 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .onChange(of: config.enableOCR) { _ in
-            checkOCRPackage()
-        }
-    }
-
-    // MARK: - OCR Detection
-
-    private func checkOCRPackage() {
-        checkingOCR = true
-        DispatchQueue.global(qos: .userInitiated).async {
-            let detected = config.ocrPackageInstalled
-            DispatchQueue.main.async {
-                ocrDetected = detected
-                checkingOCR = false
-            }
-        }
     }
 
     // MARK: - Keychain-backed bindings
