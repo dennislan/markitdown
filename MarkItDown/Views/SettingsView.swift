@@ -20,7 +20,7 @@ struct SettingsView: View {
             advancedTab
                 .tabItem { Label("Advanced", systemImage: "slider.horizontal.3") }
         }
-        .frame(width: 450, height: 380)
+        .frame(minWidth: 470, idealWidth: 470, minHeight: 420, idealHeight: 440)
         .onAppear {
             // Re-check OCR on settings open since packages may have changed
             checkOCRPackage()
@@ -31,24 +31,30 @@ struct SettingsView: View {
 
     private var generalTab: some View {
         Form {
-            Picker("Output Strategy", selection: $outputStrategy) {
-                ForEach(OutputStrategy.allCases, id: \.self) { strategy in
-                    Text(strategy.displayName).tag(strategy)
+            Section {
+                Picker("Output Strategy", selection: $outputStrategy) {
+                    ForEach(OutputStrategy.allCases, id: \.self) { strategy in
+                        Text(strategy.displayName).tag(strategy)
+                    }
                 }
             }
 
-            Slider(value: $concurrency, in: 1...8, step: 1) {
-                Text(String(format: String(localized: "Concurrency (%d)"), Int32(concurrency)))
-            } minimumValueLabel: {
-                Text("1")
-            } maximumValueLabel: {
-                Text("8")
+            Section {
+                Slider(value: $concurrency, in: 1...8, step: 1) {
+                    Text(String(format: String(localized: "Concurrency (%d)"), Int32(concurrency)))
+                } minimumValueLabel: {
+                    Text("1")
+                } maximumValueLabel: {
+                    Text("8")
+                }
             }
 
-            Toggle("Open output directory automatically after conversion", isOn: $autoOpenOutput)
-            Toggle("Send a system notification after conversion", isOn: $sendNotification)
+            Section {
+                Toggle("Open output directory automatically after conversion", isOn: $autoOpenOutput)
+                Toggle("Send a system notification after conversion", isOn: $sendNotification)
+            }
         }
-        .padding(20)
+        .formStyle(.grouped)
     }
 
     // MARK: - Advanced Tab
@@ -56,14 +62,16 @@ struct SettingsView: View {
     private var advancedTab: some View {
         Form {
             // LLM Image Description
-            Section("LLM Image Description") {
+            Section {
                 Toggle("Enable", isOn: $config.enableLLMDescription)
 
                 if config.enableLLMDescription {
-                    SecureField("OpenAI-compatible API Key", text: _llmApiKeyBinding)
-                        .textContentType(.password)
-                        .autocorrectionDisabled()
-                        .help("API keys are stored securely in the macOS Keychain and never written to plain-text files")
+                    LabeledContent("OpenAI-compatible API Key") {
+                        SecureField("", text: _llmApiKeyBinding)
+                            .textContentType(.password)
+                            .autocorrectionDisabled()
+                            .frame(minWidth: 220)
+                    }
 
                     Picker("Model", selection: $config.llmModel) {
                         Text("GPT-4o").tag("gpt-4o")
@@ -74,33 +82,33 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.menu)
 
-                    Text("Custom Prompt (leave empty for default)")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    TextEditor(text: $config.customLLMPrompt)
-                        .frame(height: 80)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 6)
-                                .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
-                        )
-                        .help("This prompt is used only when LLM image description is enabled")
-                    }
-
-                if config.enableLLMDescription && !config.llmKeyProvided {
-                    HStack(spacing: 4) {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundColor(.orange)
-                        Text("API Key is missing; LLM description will not work")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Custom Prompt (leave empty for default)")
                             .font(.caption)
-                            .foregroundColor(.orange)
+                            .foregroundColor(.secondary)
+
+                        TextEditor(text: $config.customLLMPrompt)
+                            .frame(minHeight: 70)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+                            )
+                            .padding(2)
+                            .help("This prompt is used only when LLM image description is enabled")
                     }
-                    .padding(.horizontal, 4)
+                    .padding(.top, 2)
+
+                    if !config.llmKeyProvided {
+                        SettingsStatusRow(level: .warning,
+                                          text: "API Key is missing; LLM description will not work")
+                    }
                 }
+            } footer: {
+                Text("API keys are stored securely in the macOS Keychain and never written to plain-text files")
             }
 
             // OCR Plugin
-            Section("OCR Plugin") {
+            Section {
                 Toggle("Enable", isOn: $config.enableOCR)
                     .disabled(!ocrDetected)
 
@@ -113,55 +121,43 @@ struct SettingsView: View {
                     }
                     .foregroundColor(.secondary)
                 } else if !ocrDetected {
-                    HStack(spacing: 6) {
-                        Image(systemName: "info.circle.fill")
-                            .foregroundColor(.gray)
-                        Text("markitdown-ocr package not found. Install it and restart for settings to take effect.")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.horizontal, 4)
+                    SettingsStatusRow(level: .info,
+                                      text: "markitdown-ocr package not found. Install it and restart for settings to take effect.")
                 } else {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.green)
-                        Text("markitdown-ocr package is installed and ready")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.horizontal, 4)
+                    SettingsStatusRow(level: .success,
+                                      text: "markitdown-ocr package is installed and ready")
                 }
             }
 
             // Azure Document Intelligence
-            Section("Azure Document Intelligence") {
+            Section {
                 Toggle("Enable", isOn: $config.enableAzure)
 
                 if config.enableAzure {
-                    TextField("Endpoint URL", text: _azureEndpointBinding)
-                        .textContentType(.password)
-                        .autocorrectionDisabled()
-                        .help("e.g. https://<your-resource>.cognitiveservices.azure.com")
+                    LabeledContent("Endpoint URL") {
+                        TextField("", text: _azureEndpointBinding)
+                            .autocorrectionDisabled()
+                            .frame(minWidth: 220)
+                            .help("e.g. https://<your-resource>.cognitiveservices.azure.com")
+                    }
 
-                    SecureField("Azure API Key", text: _azureApiKeyBinding)
-                        .textContentType(.password)
-                        .autocorrectionDisabled()
-                        .help("API keys are stored securely in the macOS Keychain")
+                    LabeledContent("Azure API Key") {
+                        SecureField("", text: _azureApiKeyBinding)
+                            .textContentType(.password)
+                            .autocorrectionDisabled()
+                            .frame(minWidth: 220)
+                    }
 
                     if !config.azureKeyProvided {
-                        HStack(spacing: 4) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.orange)
-                            Text("API Key is missing; Azure conversion will not work")
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                        }
-                        .padding(.horizontal, 4)
+                        SettingsStatusRow(level: .warning,
+                                          text: "API Key is missing; Azure conversion will not work")
                     }
                 }
+            } footer: {
+                Text("API keys are stored securely in the macOS Keychain")
             }
         }
-        .padding(20)
+        .formStyle(.grouped)
         .onChange(of: config.enableOCR) { _ in
             checkOCRPackage()
         }
@@ -208,5 +204,46 @@ struct SettingsView: View {
                 config.azureApiKey = $0.isEmpty ? nil : $0
             }
         )
+    }
+}
+
+/// A compact icon + message row used for status hints (info / success / warning).
+///
+/// Provides a consistent visual language for OCR availability and missing-API-key
+/// notices, instead of each caller mixing ad-hoc colors and symbols.
+private struct SettingsStatusRow: View {
+    enum Level {
+        case info, warning, success
+
+        var symbol: String {
+            switch self {
+            case .info: return "info.circle.fill"
+            case .warning: return "exclamationmark.triangle.fill"
+            case .success: return "checkmark.circle.fill"
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .info: return .secondary
+            case .warning: return .orange
+            case .success: return .green
+            }
+        }
+    }
+
+    let level: Level
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: level.symbol)
+                .foregroundColor(level.color)
+            Text(text)
+                .font(.caption)
+                .foregroundColor(level.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
     }
 }
