@@ -111,11 +111,15 @@ actor MarkItDownProxy {
         enableAzure: Bool,
         azureEndpoint: String?,
         azureApiKey: String?,
-        customPrompt: String
+        customPrompt: String,
+        imageOutputDirectory: String? = nil,
+        imageFilePrefix: String = ""
     ) async throws -> String {
         let pyURL = pythonURL
         let spPath = sitePackagesPath
         let pptPath = pptConverterPath
+        let imgDir = imageOutputDirectory
+        let imgPrefix = imageFilePrefix
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
@@ -130,6 +134,8 @@ actor MarkItDownProxy {
                         azureEndpoint: azureEndpoint,
                         azureApiKey: azureApiKey,
                         customPrompt: customPrompt,
+                        imageOutputDirectory: imgDir,
+                        imageFilePrefix: imgPrefix,
                         pythonURL: pyURL,
                         sitePackagesPath: spPath,
                         pptConverterPath: pptPath
@@ -142,14 +148,16 @@ actor MarkItDownProxy {
         }
     }
 
-    func convertFile(_ filePath: String, enableOCR: Bool = false) async throws -> String {
+    func convertFile(_ filePath: String, enableOCR: Bool = false, imageOutputDirectory: String? = nil, imageFilePrefix: String = "") async throws -> String {
         let pyURL = pythonURL
         let spPath = sitePackagesPath
         let pptPath = pptConverterPath
+        let imgDir = imageOutputDirectory
+        let imgPrefix = imageFilePrefix
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    let result = try self._runConvert(filePath: filePath, enableOCR: enableOCR, pythonURL: pyURL, sitePackagesPath: spPath, pptConverterPath: pptPath)
+                    let result = try self._runConvert(filePath: filePath, enableOCR: enableOCR, imageOutputDirectory: imgDir, imageFilePrefix: imgPrefix, pythonURL: pyURL, sitePackagesPath: spPath, pptConverterPath: pptPath)
                     continuation.resume(returning: result)
                 } catch {
                     continuation.resume(throwing: error)
@@ -163,6 +171,8 @@ actor MarkItDownProxy {
     private nonisolated func _runConvert(
         filePath: String,
         enableOCR: Bool,
+        imageOutputDirectory: String?,
+        imageFilePrefix: String,
         pythonURL: URL,
         sitePackagesPath: String,
         pptConverterPath: String?
@@ -191,7 +201,9 @@ actor MarkItDownProxy {
                 azureApiKey: nil,
                 customPrompt: "",
                 pythonURL: pythonURL,
-                sitePackagesPath: sitePackagesPath
+                sitePackagesPath: sitePackagesPath,
+                imageOutputDirectory: imageOutputDirectory,
+                imageFilePrefix: imageFilePrefix
             )
         }
 
@@ -205,10 +217,58 @@ actor MarkItDownProxy {
         parts.append("")
         parts.append("md = MarkItDown(enable_plugins=False)")
         parts.append("result = md.convert(\"\(escapedPath)\", keep_data_uris=True)")
-        parts.append("sys.stdout.write(result.text_content)")
+        parts.append("_text = result.text_content")
+        parts.append("_images_dir = os.environ.get(\"MARKITDOWN_IMAGES_DIR\")")
+        parts.append("_image_prefix = os.environ.get(\"MARKITDOWN_IMAGE_PREFIX\", \"\")")
+        parts.append("if _images_dir:")
+        parts.append("    os.makedirs(_images_dir, exist_ok=True)")
+        parts.append("    import re, base64")
+        parts.append("    _counter = {'n': 0}")
+        parts.append("    def _extract(_m):")
+        parts.append("        _url = _m.group(2)")
+        parts.append("        if not _url.startswith('data:image/'):")
+        parts.append("            return _m.group(0)")
+        parts.append("        _alt = _m.group(1)")
+        parts.append("        _ext = _url[11:].split(';', 1)[0].lower()")
+        parts.append("        if _ext == 'jpeg':")
+        parts.append("            _ext = 'jpg'")
+        parts.append("        if _ext == 'svg+xml':")
+        parts.append("            _ext = 'svg'")
+        parts.append("        if _ext not in ('png', 'jpg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'tiff'):")
+        parts.append("            _ext = 'png'")
+        parts.append("        _counter['n'] += 1")
+        parts.append("        _fname = f\"{_image_prefix}-image-{_counter['n']:03d}.{_ext}\"")
+        parts.append("        try:")
+        parts.append("            _data = base64.b64decode(_url.split(',', 1)[1])")
+        parts.append("            with open(os.path.join(_images_dir, _fname), 'wb') as _f:")
+        parts.append("                _f.write(_data)")
+        parts.append("        except Exception:")
+        parts.append("            return _m.group(0)")
+        parts.append("        return f\"![{_alt}](images/{_fname})\"")
+        parts.append("    _text = re.sub(r'!\\[([^\\]]*)\\]\\((data:[^)]+)\\)', _extract, _text)")
+        parts.append("sys.stdout.write(_text)")
 
         let script = parts.joined(separator: "\n")
-        let output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL)
+        var imagesEnv: [String: String] = [:]
+        if let imageOutputDirectory {
+            imagesEnv = ["MARKITDOWN_IMAGES_DIR": imageOutputDirectory, "MARKITDOWN_IMAGE_PREFIX": imageFilePrefix]
+        }
+        var output: String
+        if filePath.lowercased().hasSuffix(".pdf"), let imageOutputDirectory {
+            do {
+                output = try _convertPDFWithImages(
+                    filePath: filePath,
+                    imageOutputDirectory: imageOutputDirectory,
+                    imageFilePrefix: imageFilePrefix,
+                    pythonURL: pythonURL,
+                    sitePackagesPath: sitePackagesPath
+                )
+            } catch {
+                output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL, environment: imagesEnv)
+            }
+        } else {
+            output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL, environment: imagesEnv)
+        }
         if filePath.lowercased().hasSuffix(".pdf") {
             return try postProcessPDFResult(output, filePath: filePath, enableOCR: enableOCR)
         }
@@ -297,6 +357,8 @@ actor MarkItDownProxy {
         azureEndpoint: String?,
         azureApiKey: String?,
         customPrompt: String,
+        imageOutputDirectory: String?,
+        imageFilePrefix: String,
         pythonURL: URL,
         sitePackagesPath: String,
         pptConverterPath: String?
@@ -325,7 +387,9 @@ actor MarkItDownProxy {
                 azureApiKey: azureApiKey,
                 customPrompt: customPrompt,
                 pythonURL: pythonURL,
-                sitePackagesPath: sitePackagesPath
+                sitePackagesPath: sitePackagesPath,
+                imageOutputDirectory: imageOutputDirectory,
+                imageFilePrefix: imageFilePrefix
             )
         }
 
@@ -395,18 +459,164 @@ actor MarkItDownProxy {
             parts.append("elif '[LLM image description]' in _text:")
             parts.append("    _text = _text.replace('[LLM image description]', __custom_prompt)")
             parts.append("_result._text_content = _text")
-            parts.append("sys.stdout.write(_result.text_content)")
+            parts.append("_text = _result.text_content")
+            parts.append("_images_dir = os.environ.get(\"MARKITDOWN_IMAGES_DIR\")")
+            parts.append("_image_prefix = os.environ.get(\"MARKITDOWN_IMAGE_PREFIX\", \"\")")
+            parts.append("if _images_dir:")
+            parts.append("    os.makedirs(_images_dir, exist_ok=True)")
+            parts.append("    import re, base64")
+            parts.append("    _counter = {'n': 0}")
+            parts.append("    def _extract(_m):")
+            parts.append("        _url = _m.group(2)")
+            parts.append("        if not _url.startswith('data:image/'):")
+            parts.append("            return _m.group(0)")
+            parts.append("        _alt = _m.group(1)")
+            parts.append("        _ext = _url[11:].split(';', 1)[0].lower()")
+            parts.append("        if _ext == 'jpeg':")
+            parts.append("            _ext = 'jpg'")
+            parts.append("        if _ext == 'svg+xml':")
+            parts.append("            _ext = 'svg'")
+            parts.append("        if _ext not in ('png', 'jpg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'tiff'):")
+            parts.append("            _ext = 'png'")
+            parts.append("        _counter['n'] += 1")
+            parts.append("        _fname = f\"{_image_prefix}-image-{_counter['n']:03d}.{_ext}\"")
+            parts.append("        try:")
+            parts.append("            _data = base64.b64decode(_url.split(',', 1)[1])")
+            parts.append("            with open(os.path.join(_images_dir, _fname), 'wb') as _f:")
+            parts.append("                _f.write(_data)")
+            parts.append("        except Exception:")
+            parts.append("            return _m.group(0)")
+            parts.append("        return f\"![{_alt}](images/{_fname})\"")
+            parts.append("    _text = re.sub(r'!\\[([^\\]]*)\\]\\((data:[^)]+)\\)', _extract, _text)")
+            parts.append("sys.stdout.write(_text)")
         } else {
             parts.append("result = md.convert(\"\(escapedPath)\", keep_data_uris=True)")
-            parts.append("sys.stdout.write(result.text_content)")
+            parts.append("_text = result.text_content")
+            parts.append("_images_dir = os.environ.get(\"MARKITDOWN_IMAGES_DIR\")")
+            parts.append("_image_prefix = os.environ.get(\"MARKITDOWN_IMAGE_PREFIX\", \"\")")
+            parts.append("if _images_dir:")
+            parts.append("    os.makedirs(_images_dir, exist_ok=True)")
+            parts.append("    import re, base64")
+            parts.append("    _counter = {'n': 0}")
+            parts.append("    def _extract(_m):")
+            parts.append("        _url = _m.group(2)")
+            parts.append("        if not _url.startswith('data:image/'):")
+            parts.append("            return _m.group(0)")
+            parts.append("        _alt = _m.group(1)")
+            parts.append("        _ext = _url[11:].split(';', 1)[0].lower()")
+            parts.append("        if _ext == 'jpeg':")
+            parts.append("            _ext = 'jpg'")
+            parts.append("        if _ext == 'svg+xml':")
+            parts.append("            _ext = 'svg'")
+            parts.append("        if _ext not in ('png', 'jpg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'tiff'):")
+            parts.append("            _ext = 'png'")
+            parts.append("        _counter['n'] += 1")
+            parts.append("        _fname = f\"{_image_prefix}-image-{_counter['n']:03d}.{_ext}\"")
+            parts.append("        try:")
+            parts.append("            _data = base64.b64decode(_url.split(',', 1)[1])")
+            parts.append("            with open(os.path.join(_images_dir, _fname), 'wb') as _f:")
+            parts.append("                _f.write(_data)")
+            parts.append("        except Exception:")
+            parts.append("            return _m.group(0)")
+            parts.append("        return f\"![{_alt}](images/{_fname})\"")
+            parts.append("    _text = re.sub(r'!\\[([^\\]]*)\\]\\((data:[^)]+)\\)', _extract, _text)")
+            parts.append("sys.stdout.write(_text)")
         }
 
         let script = parts.joined(separator: "\n")
-        let output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL)
+        var imagesEnv: [String: String] = [:]
+        if let imageOutputDirectory {
+            imagesEnv = ["MARKITDOWN_IMAGES_DIR": imageOutputDirectory, "MARKITDOWN_IMAGE_PREFIX": imageFilePrefix]
+        }
+        var output: String
+        if filePath.lowercased().hasSuffix(".pdf"), !enableAzure, !enableLLM, let imageOutputDirectory {
+            do {
+                output = try _convertPDFWithImages(
+                    filePath: filePath,
+                    imageOutputDirectory: imageOutputDirectory,
+                    imageFilePrefix: imageFilePrefix,
+                    pythonURL: pythonURL,
+                    sitePackagesPath: sitePackagesPath
+                )
+            } catch {
+                output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL, environment: imagesEnv)
+            }
+        } else {
+            output = try _runPython(script: script, filePath: filePath, pythonURL: pythonURL, environment: imagesEnv)
+        }
         if filePath.lowercased().hasSuffix(".pdf") {
             return try postProcessPDFResult(output, filePath: filePath, enableOCR: enableOCR)
         }
         return output
+    }
+
+    /// Converts a PDF to Markdown with PyMuPDF (fitz), extracting embedded
+    /// images to the images output directory. Falls back to the default
+    /// markitdown md.convert script at the call sites on any failure.
+    private nonisolated func _convertPDFWithImages(
+        filePath: String,
+        imageOutputDirectory: String,
+        imageFilePrefix: String,
+        pythonURL: URL,
+        sitePackagesPath: String
+    ) throws -> String {
+        let escapedPath = filePath.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+
+        var parts = [String]()
+        parts.append("import sys, os")
+        parts.append("sys.path.insert(0, \"\(sitePackagesPath)\")")
+        parts.append("import fitz")
+        parts.append("import os")
+        parts.append("_images_dir = os.environ.get(\"MARKITDOWN_IMAGES_DIR\")")
+        parts.append("_image_prefix = os.environ.get(\"MARKITDOWN_IMAGE_PREFIX\", \"\")")
+        parts.append("os.makedirs(_images_dir, exist_ok=True)")
+        parts.append("_doc = None")
+        parts.append("try:")
+        parts.append("    _doc = fitz.open(\"\(escapedPath)\")")
+        parts.append("    _out = []")
+        parts.append("    _n = 0")
+        parts.append("    for _page in _doc:")
+        parts.append("        _blocks = _page.get_text(\"dict\")[\"blocks\"]")
+        parts.append("        _blocks.sort(key=lambda _b: (_b[\"bbox\"][1], _b[\"bbox\"][0]))")
+        parts.append("        for _b in _blocks:")
+        parts.append("            if _b[\"type\"] == 0:")
+        parts.append("                _lines = []")
+        parts.append("                for _l in _b[\"lines\"]:")
+        parts.append("                    _text = \"\".join(_s[\"text\"] for _s in _l[\"spans\"]).strip()")
+        parts.append("                    if _text:")
+        parts.append("                        _lines.append(_text)")
+        parts.append("                if _lines:")
+        parts.append("                    _out.append(\" \".join(_lines))")
+        parts.append("                    _out.append(\"\")")
+        parts.append("            elif _b[\"type\"] == 1:")
+        parts.append("                try:")
+        parts.append("                    _img = _b")
+        parts.append("                    _n += 1")
+        parts.append("                    _ext = _img[\"ext\"]")
+        parts.append("                    if _ext == \"jpeg\":")
+        parts.append("                        _ext = \"jpg\"")
+        parts.append("                    _fname = f\"{_image_prefix}-image-{_n:03d}.{_ext}\"")
+        parts.append("                    with open(os.path.join(_images_dir, _fname), 'wb') as _f:")
+        parts.append("                        _f.write(_img[\"image\"])")
+        parts.append("                    _out.append(f\"![插图](images/{_fname})\")")
+        parts.append("                    _out.append(\"\")")
+        parts.append("                except Exception:")
+        parts.append("                    pass")
+        parts.append("finally:")
+        parts.append("    if _doc is not None:")
+        parts.append("        _doc.close()")
+        parts.append("sys.stdout.write(\"\\n\".join(_out).strip())")
+
+        let script = parts.joined(separator: "\n")
+        return try _runPython(
+            script: script,
+            filePath: filePath,
+            pythonURL: pythonURL,
+            environment: [
+                "MARKITDOWN_IMAGES_DIR": imageOutputDirectory,
+                "MARKITDOWN_IMAGE_PREFIX": imageFilePrefix
+            ]
+        )
     }
 
     /// Fallback converter for legacy .doc files using macOS textutil.
@@ -478,12 +688,31 @@ actor MarkItDownProxy {
         return regex.numberOfMatches(in: text, range: range)
     }
 
+    /// Returns true when `text` is composed solely of Markdown image-reference
+    /// lines (the output shape of _convertPDFWithImages for image-only PDFs).
+    /// Such scanned/image-only PDFs have no text layer, so the Vision OCR
+    /// fallback must still run even though the extraction looks "clean".
+    private nonisolated func isOnlyImageReferenceLines(_ text: String) -> Bool {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        let pattern = #"^!\[[^\]]*\]\(images/[^)]*\)\s*$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return false }
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            let lineString = String(line)
+            if lineString.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
+            let range = NSRange(lineString.startIndex..., in: lineString)
+            if regex.firstMatch(in: lineString, range: range) == nil {
+                return false
+            }
+        }
+        return true
+    }
+
     /// Post-processes PDF conversion output. Garbled or empty extractions are
     /// retried via on-device Vision OCR (PDFKit rendering + VNRecognizeTextRequest).
     /// Returns the original output when OCR is unavailable or still fails.
     private nonisolated func postProcessPDFResult(_ text: String, filePath: String, enableOCR: Bool) throws -> String {
         guard enableOCR else { return text }
-        guard isGarbledPDFText(text) else { return text }
+        guard isGarbledPDFText(text) || isOnlyImageReferenceLines(text) else { return text }
         do {
             let ocrText = try ocrPDFWithVision(filePath: filePath)
             guard !ocrText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
@@ -555,7 +784,9 @@ actor MarkItDownProxy {
         azureApiKey: String?,
         customPrompt: String,
         pythonURL: URL,
-        sitePackagesPath: String
+        sitePackagesPath: String,
+        imageOutputDirectory: String? = nil,
+        imageFilePrefix: String = ""
     ) throws -> String {
         guard let converterSourcePath else {
             throw MarkItDownError.conversionFailed(
@@ -637,15 +868,49 @@ actor MarkItDownProxy {
             parts.append("sys.stdout.write(_result.text_content)")
         } else {
             parts.append("result = md.convert(\"\(escapedPath)\", keep_data_uris=True)")
-            parts.append("sys.stdout.write(result.text_content)")
+            parts.append("_text = result.text_content")
+            parts.append("_images_dir = os.environ.get(\"MARKITDOWN_IMAGES_DIR\")")
+            parts.append("_image_prefix = os.environ.get(\"MARKITDOWN_IMAGE_PREFIX\", \"\")")
+            parts.append("if _images_dir:")
+            parts.append("    os.makedirs(_images_dir, exist_ok=True)")
+            parts.append("    import re, base64")
+            parts.append("    _counter = {'n': 0}")
+            parts.append("    def _extract(_m):")
+            parts.append("        _url = _m.group(2)")
+            parts.append("        if not _url.startswith('data:image/'):")
+            parts.append("            return _m.group(0)")
+            parts.append("        _alt = _m.group(1)")
+            parts.append("        _ext = _url[11:].split(';', 1)[0].lower()")
+            parts.append("        if _ext == 'jpeg':")
+            parts.append("            _ext = 'jpg'")
+            parts.append("        if _ext == 'svg+xml':")
+            parts.append("            _ext = 'svg'")
+            parts.append("        if _ext not in ('png', 'jpg', 'gif', 'webp', 'bmp', 'svg', 'ico', 'tiff'):")
+            parts.append("            _ext = 'png'")
+            parts.append("        _counter['n'] += 1")
+            parts.append("        _fname = f\"{_image_prefix}-image-{_counter['n']:03d}.{_ext}\"")
+            parts.append("        try:")
+            parts.append("            _data = base64.b64decode(_url.split(',', 1)[1])")
+            parts.append("            with open(os.path.join(_images_dir, _fname), 'wb') as _f:")
+            parts.append("                _f.write(_data)")
+            parts.append("        except Exception:")
+            parts.append("            return _m.group(0)")
+            parts.append("        return f\"![{_alt}](images/{_fname})\"")
+            parts.append("    _text = re.sub(r'!\\[([^\\]]*)\\]\\((data:[^)]+)\\)', _extract, _text)")
+            parts.append("sys.stdout.write(_text)")
         }
 
         let script = parts.joined(separator: "\n")
+        var env = [envKey: converterSourcePath]
+        if let imageOutputDirectory {
+            env["MARKITDOWN_IMAGES_DIR"] = imageOutputDirectory
+            env["MARKITDOWN_IMAGE_PREFIX"] = imageFilePrefix
+        }
         return try _runPython(
             script: script,
             filePath: filePath,
             pythonURL: pythonURL,
-            environment: [envKey: converterSourcePath]
+            environment: env
         )
     }
 

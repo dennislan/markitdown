@@ -137,6 +137,7 @@ class ConversionViewModel: ObservableObject {
             llmApiKey: advConfig.llmApiKey,
             llmModel: advConfig.llmModel,
             enableOCR: advConfig.enableOCR,
+            enableImageExtraction: advConfig.enableImageExtraction,
             enableAzure: advConfig.enableAzure,
             azureEndpoint: advConfig.enableAzure ? advConfig.azureEndpoint : nil,
             azureApiKey: advConfig.enableAzure ? advConfig.azureApiKey : nil,

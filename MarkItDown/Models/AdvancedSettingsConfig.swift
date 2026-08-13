@@ -22,6 +22,7 @@ struct AdvancedSettingsConfig {
         case llmBaseUrl
         case llmModel
         case enableOCR
+        case enableImageExtraction
         case enableAzure
         case azureEndpoint
         case customLLMPrompt
@@ -69,6 +70,15 @@ struct AdvancedSettingsConfig {
             return UserDefaults.standard.bool(forKey: UDKey.enableOCR.rawValue)
         }
         set { UserDefaults.standard.set(newValue, forKey: UDKey.enableOCR.rawValue) }
+    }
+
+    /// Whether image extraction is enabled.
+    var enableImageExtraction: Bool {
+        get {
+            if UserDefaults.standard.object(forKey: UDKey.enableImageExtraction.rawValue) == nil { return true }
+            return UserDefaults.standard.bool(forKey: UDKey.enableImageExtraction.rawValue)
+        }
+        set { UserDefaults.standard.set(newValue, forKey: UDKey.enableImageExtraction.rawValue) }
     }
 
     // MARK: - Azure Document Intelligence

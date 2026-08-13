@@ -11,6 +11,7 @@ Drag in your PDFs, Word docs, Excel spreadsheets, PowerPoint presentations, imag
 - **14+ formats** — PDF, DOCX, XLSX, PPTX, HTML, CSV, JSON, XML, images, audio, EPub, ZIP, and more
 - **Native macOS experience** — SwiftUI interface with vibrancy materials, dark mode, SF Symbols, and system dialogs
 - **Flexible output** — save Markdown next to the source file, or to a custom directory with optional directory structure preservation
+- **Image extraction** — embedded images from PDF, DOCX, PPTX, and HTML are saved into an `images/` folder next to the Markdown and referenced via relative paths
 - **Markdown preview** — built-in preview sheet for converted files
 - **LLM image description** — optional GPT-4o integration for image content analysis
 - **Keychain security** — API keys stored in macOS Keychain, never in plaintext
@@ -54,6 +55,8 @@ open MarkItDown.xcodeproj
 ```
 
 > **Self-contained runtime:** the "Embed Python Runtime" Xcode build phase copies the Python framework and `markitdown-env` into the app bundle (`Contents/Resources/python/`) and relocates every dylib reference to `@loader_path`, so the built app runs standalone without Homebrew or the dev machine's venv. The embed is incremental — it only re-runs when the venv or framework changes. For a distributable release build, use `./build_release.sh`.
+
+> **Image extraction:** when converting PDF, PPTX, DOCX, or HTML documents, embedded images are saved into an `images/` folder next to the output `.md` file and referenced from the Markdown via relative paths (`images/<name>`). This can be disabled via the Settings → Advanced toggle "Extract images to images/ directory" (enabled by default).
 
 ## Architecture
 

@@ -115,6 +115,13 @@ struct SettingsView: View {
                 Text("Recovers text from scanned or garbled PDFs using on-device Vision OCR.")
             }
 
+            // Image Extraction
+            Section {
+                Toggle("Extract images to images/ directory", isOn: $config.enableImageExtraction)
+            } footer: {
+                Text("Extracts images from PDF, PPTX, and DOCX into an images/ folder next to the Markdown file.")
+            }
+
             // Azure Document Intelligence
             Section {
                 Toggle("Enable", isOn: $config.enableAzure)

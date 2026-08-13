@@ -5,6 +5,7 @@ struct ContentView: View {
     @ObservedObject var viewModel: ConversionViewModel
     @State private var previewText: String?
     @State private var previewFileName: String?
+    @State private var previewBaseURL: URL?
     @State private var previewDragOver = false
 
     var body: some View {
@@ -42,6 +43,7 @@ struct ContentView: View {
                     Button("Close") {
                         previewText = nil
                         previewFileName = nil
+                        previewBaseURL = nil
                     }
                     .keyboardShortcut(.cancelAction)
                 }
@@ -50,7 +52,7 @@ struct ContentView: View {
 
                 Divider()
 
-                PreviewSheet(markdownText: text)
+                PreviewSheet(markdownText: text, baseURL: previewBaseURL)
             }
             .frame(minWidth: 600, minHeight: 400)
         }
@@ -188,6 +190,7 @@ struct ContentView: View {
         guard let outputURL = file.outputURL,
               let content = try? String(contentsOf: outputURL, encoding: .utf8) else { return }
         previewFileName = file.outputFileName
+        previewBaseURL = outputURL.deletingLastPathComponent()
         previewText = content
     }
 

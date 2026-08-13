@@ -3,6 +3,7 @@ import WebKit
 
 struct PreviewSheet: NSViewRepresentable {
     let markdownText: String
+    let baseURL: URL?
 
     func makeNSView(context: Context) -> WKWebView {
         let webView = WKWebView()
@@ -54,7 +55,7 @@ struct PreviewSheet: NSViewRepresentable {
         </body>
         </html>
         """
-        webView.loadHTMLString(html, baseURL: nil)
+        webView.loadHTMLString(html, baseURL: baseURL)
     }
 
     private func renderMarkdown(_ text: String) -> String {
@@ -62,6 +63,8 @@ struct PreviewSheet: NSViewRepresentable {
             .replacingOccurrences(of: "&", with: "&amp;")
             .replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+            .replacingOccurrences(of: "'", with: "&#39;")
 
         html = html.replacingOccurrences(of: "^### (.+)$", with: "<h3>$1</h3>", options: .regularExpression)
         html = html.replacingOccurrences(of: "^## (.+)$", with: "<h2>$1</h2>", options: .regularExpression)
@@ -71,6 +74,7 @@ struct PreviewSheet: NSViewRepresentable {
         html = html.replacingOccurrences(of: "\\*\\*(.+?)\\*\\*", with: "<strong>$1</strong>", options: .regularExpression)
         html = html.replacingOccurrences(of: "\\*(.+?)\\*", with: "<em>$1</em>", options: .regularExpression)
         html = html.replacingOccurrences(of: "`(.+?)`", with: "<code>$1</code>", options: .regularExpression)
+        html = html.replacingOccurrences(of: "!\\[(.*?)\\]\\((.+?)\\)", with: "<img src=\"$2\" alt=\"$1\">", options: .regularExpression)
         html = html.replacingOccurrences(of: "\\[(.+?)\\]\\((.+?)\\)", with: "<a href=\"$2\">$1</a>", options: .regularExpression)
         html = html.replacingOccurrences(of: "\n\n", with: "</p><p>")
         html = "<p>" + html + "</p>"
