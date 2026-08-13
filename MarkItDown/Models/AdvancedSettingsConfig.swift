@@ -18,7 +18,8 @@ struct AdvancedSettingsConfig {
     // MARK: - UserDefaults keys
 
     private enum UDKey: String {
-        case enableLLMDescription
+        case enableLLM
+        case llmBaseUrl
         case llmModel
         case enableOCR
         case enableAzure
@@ -29,12 +30,19 @@ struct AdvancedSettingsConfig {
     // MARK: - LLM Image Description
 
     /// Whether LLM-based image description is enabled.
-    var enableLLMDescription: Bool {
-        get { UserDefaults.standard.bool(forKey: UDKey.enableLLMDescription.rawValue) }
-        set { UserDefaults.standard.set(newValue, forKey: UDKey.enableLLMDescription.rawValue) }
+    var enableLLM: Bool {
+        get { UserDefaults.standard.bool(forKey: UDKey.enableLLM.rawValue) }
+        set { UserDefaults.standard.set(newValue, forKey: UDKey.enableLLM.rawValue) }
     }
 
-    /// Selected LLM model identifier (e.g. "gpt-4o", "gpt-4o-mini").
+    /// Optional OpenAI-compatible base URL (e.g. "https://api.deepseek.com").
+    /// Empty string means use the default OpenAI endpoint.
+    var llmBaseUrl: String {
+        get { UserDefaults.standard.string(forKey: UDKey.llmBaseUrl.rawValue) ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: UDKey.llmBaseUrl.rawValue) }
+    }
+
+    /// Selected LLM model identifier (e.g. "deepseek-chat", "gpt-4o").
     var llmModel: String {
         get { UserDefaults.standard.string(forKey: UDKey.llmModel.rawValue) ?? "gpt-4o" }
         set { UserDefaults.standard.set(newValue, forKey: UDKey.llmModel.rawValue) }
@@ -107,6 +115,11 @@ struct AdvancedSettingsConfig {
     /// Returns whether the LLM API key is configured.
     var llmKeyProvided: Bool {
         return llmApiKey != nil && !llmApiKey!.isEmpty
+    }
+
+    /// Returns whether a custom base URL has been configured.
+    var llmBaseUrlProvided: Bool {
+        return !llmBaseUrl.isEmpty
     }
 
     // MARK: - Private

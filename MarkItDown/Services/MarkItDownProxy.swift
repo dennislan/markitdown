@@ -101,41 +101,10 @@ actor MarkItDownProxy {
 
     // MARK: - Public async entry points (capture actor state, dispatch to nonisolated workers)
 
-    func convertFile(_ filePath: String, enableOCR: Bool = false) async throws -> String {
-        let pyURL = pythonURL
-        let spPath = sitePackagesPath
-        let pptPath = pptConverterPath
-        return try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                do {
-                    let result = try self._runConvert(filePath: filePath, enableOCR: enableOCR, pythonURL: pyURL, sitePackagesPath: spPath, pptConverterPath: pptPath)
-                    continuation.resume(returning: result)
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
-        }
-    }
-
-    func convertFileWithLLM(_ filePath: String, apiKey: String, model: String) async throws -> String {
-        let pyURL = pythonURL
-        let spPath = sitePackagesPath
-        let pptPath = pptConverterPath
-        return try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                do {
-                    let result = try self._runConvertWithLLM(filePath: filePath, apiKey: apiKey, model: model, pythonURL: pyURL, sitePackagesPath: spPath, pptConverterPath: pptPath)
-                    continuation.resume(returning: result)
-                } catch {
-                    continuation.resume(throwing: error)
-                }
-            }
-        }
-    }
-
     func convertFileWithOptions(
         _ filePath: String,
         enableLLM: Bool,
+        llmBaseUrl: String,
         llmApiKey: String?,
         llmModel: String,
         enableOCR: Bool,
@@ -153,6 +122,7 @@ actor MarkItDownProxy {
                     let result = try self._runConvertWithOptions(
                         filePath: filePath,
                         enableLLM: enableLLM,
+                        llmBaseUrl: llmBaseUrl,
                         llmApiKey: llmApiKey,
                         llmModel: llmModel,
                         enableOCR: enableOCR,
@@ -164,6 +134,22 @@ actor MarkItDownProxy {
                         sitePackagesPath: spPath,
                         pptConverterPath: pptPath
                     )
+                    continuation.resume(returning: result)
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    func convertFile(_ filePath: String, enableOCR: Bool = false) async throws -> String {
+        let pyURL = pythonURL
+        let spPath = sitePackagesPath
+        let pptPath = pptConverterPath
+        return try await withCheckedThrowingContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    let result = try self._runConvert(filePath: filePath, enableOCR: enableOCR, pythonURL: pyURL, sitePackagesPath: spPath, pptConverterPath: pptPath)
                     continuation.resume(returning: result)
                 } catch {
                     continuation.resume(throwing: error)
@@ -197,6 +183,7 @@ actor MarkItDownProxy {
                 converterSourcePath: pptConverterPath,
                 envKey: "MARKITDOWN_PPT_CONVERTER_PATH",
                 enableLLM: false,
+                llmBaseUrl: "",
                 llmApiKey: nil,
                 llmModel: "",
                 enableAzure: false,
@@ -252,6 +239,7 @@ actor MarkItDownProxy {
                 converterSourcePath: pptConverterPath,
                 envKey: "MARKITDOWN_PPT_CONVERTER_PATH",
                 enableLLM: true,
+                llmBaseUrl: "",
                 llmApiKey: apiKey,
                 llmModel: model,
                 enableAzure: false,
@@ -301,6 +289,7 @@ actor MarkItDownProxy {
     private nonisolated func _runConvertWithOptions(
         filePath: String,
         enableLLM: Bool,
+        llmBaseUrl: String,
         llmApiKey: String?,
         llmModel: String,
         enableOCR: Bool,
@@ -328,6 +317,7 @@ actor MarkItDownProxy {
                 converterSourcePath: pptConverterPath,
                 envKey: "MARKITDOWN_PPT_CONVERTER_PATH",
                 enableLLM: enableLLM,
+                llmBaseUrl: llmBaseUrl,
                 llmApiKey: llmApiKey,
                 llmModel: llmModel,
                 enableAzure: enableAzure,
@@ -358,7 +348,12 @@ actor MarkItDownProxy {
             kwargs.append("llm_model=\"\(escapedModel)\"")
 
             parts.append("from openai import OpenAI")
-            parts.append("__llm_client = OpenAI(api_key=\"\(escapedKey)\")")
+            if !llmBaseUrl.isEmpty {
+                let escapedBase = llmBaseUrl.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+                parts.append("__llm_client = OpenAI(api_key=\"\(escapedKey)\", base_url=\"\(escapedBase)\")")
+            } else {
+                parts.append("__llm_client = OpenAI(api_key=\"\(escapedKey)\")")
+            }
         }
 
         // --- Azure Document Intelligence ---
@@ -552,6 +547,7 @@ actor MarkItDownProxy {
         converterSourcePath: String?,
         envKey: String,
         enableLLM: Bool,
+        llmBaseUrl: String,
         llmApiKey: String?,
         llmModel: String,
         enableAzure: Bool,
@@ -596,7 +592,12 @@ actor MarkItDownProxy {
             kwargs.append("llm_client=__llm_client")
             kwargs.append("llm_model=\"\(escapedModel)\"")
             parts.append("from openai import OpenAI")
-            parts.append("__llm_client = OpenAI(api_key=\"\(escapedKey)\")")
+            if !llmBaseUrl.isEmpty {
+                let escapedBase = llmBaseUrl.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+                parts.append("__llm_client = OpenAI(api_key=\"\(escapedKey)\", base_url=\"\(escapedBase)\")")
+            } else {
+                parts.append("__llm_client = OpenAI(api_key=\"\(escapedKey)\")")
+            }
         }
 
         if enableAzure, let endpoint = azureEndpoint, !endpoint.isEmpty,

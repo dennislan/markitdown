@@ -8,6 +8,7 @@ struct ConversionConfig {
 
     // Advanced settings
     let enableLLM: Bool
+    let llmBaseUrl: String
     let llmApiKey: String?
     let llmModel: String
     let enableOCR: Bool
@@ -21,6 +22,7 @@ struct ConversionConfig {
          sourceBaseDirectory: URL? = nil,
          concurrency: Int = 4,
          enableLLM: Bool = false,
+         llmBaseUrl: String = "",
          llmApiKey: String? = nil,
          llmModel: String = "gpt-4o",
          enableOCR: Bool = false,
@@ -33,6 +35,7 @@ struct ConversionConfig {
         self.sourceBaseDirectory = sourceBaseDirectory
         self.concurrency = max(1, min(8, concurrency))
         self.enableLLM = enableLLM
+        self.llmBaseUrl = llmBaseUrl
         self.llmApiKey = llmApiKey
         self.llmModel = llmModel
         self.enableOCR = enableOCR
@@ -106,6 +109,7 @@ actor ConversionScheduler {
             return try await self.proxy.convertFileWithOptions(
                 filePath,
                 enableLLM: config.enableLLM,
+                llmBaseUrl: config.llmBaseUrl,
                 llmApiKey: config.llmApiKey,
                 llmModel: config.llmModel,
                 enableOCR: config.enableOCR,

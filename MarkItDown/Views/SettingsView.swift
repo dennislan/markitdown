@@ -55,24 +55,33 @@ struct SettingsView: View {
         Form {
             // LLM Image Description
             Section {
-                Toggle("Enable", isOn: $config.enableLLMDescription)
+                Toggle("Enable LLM Image Description", isOn: $config.enableLLM)
 
-                if config.enableLLMDescription {
-                    LabeledContent("OpenAI-compatible API Key") {
+                if config.enableLLM {
+                    HStack {
+                        Text("Base URL")
+                            .frame(width: 80, alignment: .leading)
+                        TextField("https://api.openai.com", text: $config.llmBaseUrl)
+                            .autocorrectionDisabled()
+                            .help("Required. OpenAI-compatible endpoint, e.g. https://api.deepseek.com")
+                    }
+
+                    HStack {
+                        Text("API Key")
+                            .frame(width: 80, alignment: .leading)
                         SecureField("", text: _llmApiKeyBinding)
                             .textContentType(.password)
                             .autocorrectionDisabled()
-                            .frame(minWidth: 220)
+                            .help("Required")
                     }
 
-                    Picker("Model", selection: $config.llmModel) {
-                        Text("GPT-4o").tag("gpt-4o")
-                        Text("GPT-4o Mini").tag("gpt-4o-mini")
-                        Text("GPT-4 Turbo").tag("gpt-4-turbo")
-                        Text("GPT-4").tag("gpt-4")
-                        Text("GPT-3.5 Turbo").tag("gpt-3.5-turbo")
+                    HStack {
+                        Text("Model")
+                            .frame(width: 80, alignment: .leading)
+                        TextField("gpt-4o", text: $config.llmModel)
+                            .autocorrectionDisabled()
+                            .help("Required. e.g. deepseek-chat, gpt-4o, glm-4")
                     }
-                    .pickerStyle(.menu)
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Custom Prompt (leave empty for default)")
@@ -96,7 +105,7 @@ struct SettingsView: View {
                     }
                 }
             } footer: {
-                Text("API keys are stored securely in the macOS Keychain and never written to plain-text files")
+                Text("API keys are stored securely in the macOS Keychain and never written to plain-text files. Supports any OpenAI-compatible endpoint.")
             }
 
             // OCR Plugin
