@@ -270,9 +270,11 @@ rm -rf "${SP_DIR}/pip" "${SP_DIR}"/pip-*.dist-info \
        "${SP_DIR}/distutils-precedence.pth" 2>/dev/null || true
 
 # Retired Python OCR stack (replaced by on-device Swift Vision OCR): rapidocr,
-# opencv, shapely, pyclipper, pymupdf. onnxruntime is deliberately KEPT —
+# opencv, shapely, pyclipper. onnxruntime is deliberately KEPT —
 # magika (markitdown's file-type sniffer) imports it at startup.
-for pat in "rapidocr_onnxruntime*" "cv2" "opencv_python*" "shapely*" "pyclipper*" "pymupdf*" "fitz"; do
+# pymupdf (fitz) is deliberately KEPT — MarkItDownProxy._convertPDFWithImages
+# uses it to extract embedded images from PDFs into the images/ directory.
+for pat in "rapidocr_onnxruntime*" "cv2" "opencv_python*" "shapely*" "pyclipper*"; do
     rm -rf "${SP_DIR}"/${pat} 2>/dev/null || true
 done
 
