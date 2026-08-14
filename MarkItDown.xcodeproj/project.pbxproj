@@ -15,7 +15,6 @@
 		1CEA93B4C158D875E4A397E0 /* OutputStrategy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA8C0FF33D62847FF78FE1F /* OutputStrategy.swift */; };
 		23356F1443FF0EAB705301AC /* MarkItDownCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08975813CEA75695CEB123BE /* MarkItDownCommands.swift */; };
 		3350DD2E354FC2CC9FEB3CAA /* FileListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0359B960C448D3231AAB835 /* FileListView.swift */; };
-		5ED503FFC2FA248CEDBF4F03 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 737300ABCB4A1D5FD6CC8962 /* KeychainHelper.swift */; };
 		654B233515BE6C9098118EE1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F3D2B5CE536387FCFF6553BF /* Assets.xcassets */; };
 		68D68DEC40D07D5B5F2CF17F /* MarkItDownProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 097A4DF3C565E86B6DB9BA19 /* MarkItDownProxy.swift */; };
 		94F5D594F0F2C699C2B3CDCC /* AdvancedSettingsConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC867130345AECD8275B03E9 /* AdvancedSettingsConfig.swift */; };
@@ -48,7 +47,6 @@
 		3EA8C0FF33D62847FF78FE1F /* OutputStrategy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputStrategy.swift; sourceTree = "<group>"; };
 		57BB94AC8E8BFEB0346DCA15 /* ConversionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionViewModel.swift; sourceTree = "<group>"; };
 		6EDE16FAEE4D57A9A571131A /* MarkItDown.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MarkItDown.entitlements; sourceTree = "<group>"; };
-		737300ABCB4A1D5FD6CC8962 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
 		75CE6FC10522FEC75DD7992E /* FileManagerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileManagerService.swift; sourceTree = "<group>"; };
 		76B677A93604F5219A57AEF0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		78CF566A444538E2F4A03B51 /* MarkItDown.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MarkItDown.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,7 +89,6 @@
 			isa = PBXGroup;
 			children = (
 				2EA26918200C7CF6EC574DA6 /* AsyncSemaphore.swift */,
-				737300ABCB4A1D5FD6CC8962 /* KeychainHelper.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -300,7 +297,6 @@
 				0A0A61658CC623DFB02E2C27 /* FileListRow.swift in Sources */,
 				3350DD2E354FC2CC9FEB3CAA /* FileListView.swift in Sources */,
 				EB216FCFA15A62E6CAD12B80 /* FileManagerService.swift in Sources */,
-				5ED503FFC2FA248CEDBF4F03 /* KeychainHelper.swift in Sources */,
 				ECDC401A4E58FFA009E84AC4 /* MarkItDownApp.swift in Sources */,
 				23356F1443FF0EAB705301AC /* MarkItDownCommands.swift in Sources */,
 				68D68DEC40D07D5B5F2CF17F /* MarkItDownProxy.swift in Sources */,

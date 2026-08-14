@@ -1,19 +1,9 @@
 import Foundation
-import Security
 
 /// Centralized configuration for advanced settings (LLM, OCR, Azure).
 ///
-/// Sensitive values (API keys) are stored in the macOS Keychain.
-/// Non-sensitive values are stored in UserDefaults under the app's suite.
-///
-/// Keychain item details:
-/// - service: `com.dennis.markitdown.advanced`
-/// - accounts: individual keys per setting (e.g. `llm_api_key`, `azure_endpoint`)
+/// All values are stored in UserDefaults under the app's standard suite.
 struct AdvancedSettingsConfig {
-
-    // MARK: - Keychain constants
-
-    private static let keychainService = "com.dennis.markitdown.advanced"
 
     // MARK: - UserDefaults keys
 
@@ -21,10 +11,12 @@ struct AdvancedSettingsConfig {
         case enableLLM
         case llmBaseUrl
         case llmModel
+        case llmApiKey
         case enableOCR
         case enableImageExtraction
         case enableAzure
         case azureEndpoint
+        case azureApiKey
         case customLLMPrompt
     }
 
@@ -49,16 +41,10 @@ struct AdvancedSettingsConfig {
         set { UserDefaults.standard.set(newValue, forKey: UDKey.llmModel.rawValue) }
     }
 
-    /// OpenAI-compatible API Key, persisted in the macOS Keychain.
+    /// OpenAI-compatible API Key, persisted in UserDefaults.
     var llmApiKey: String? {
-        get { KeychainHelper.loadString(key: keychainKey(for: "llm_api_key")) }
-        set {
-            if let value = newValue {
-                _saveToKeychain(value, key: "llm_api_key")
-            } else {
-                _deleteFromKeychain(key: "llm_api_key")
-            }
-        }
+        get { UserDefaults.standard.string(forKey: UDKey.llmApiKey.rawValue) }
+        set { UserDefaults.standard.set(newValue, forKey: UDKey.llmApiKey.rawValue) }
     }
 
     // MARK: - OCR Plugin
@@ -95,16 +81,10 @@ struct AdvancedSettingsConfig {
         set { UserDefaults.standard.set(newValue, forKey: UDKey.azureEndpoint.rawValue) }
     }
 
-    /// Azure API Key, persisted in the macOS Keychain.
+    /// Azure API Key, persisted in UserDefaults.
     var azureApiKey: String? {
-        get { KeychainHelper.loadString(key: keychainKey(for: "azure_api_key")) }
-        set {
-            if let value = newValue {
-                _saveToKeychain(value, key: "azure_api_key")
-            } else {
-                _deleteFromKeychain(key: "azure_api_key")
-            }
-        }
+        get { UserDefaults.standard.string(forKey: UDKey.azureApiKey.rawValue) }
+        set { UserDefaults.standard.set(newValue, forKey: UDKey.azureApiKey.rawValue) }
     }
 
     // MARK: - Custom LLM Prompt
@@ -115,7 +95,7 @@ struct AdvancedSettingsConfig {
         set { UserDefaults.standard.set(newValue, forKey: UDKey.customLLMPrompt.rawValue) }
     }
 
-    // MARK: - Keychain helpers
+    // MARK: - Convenience checks
 
     /// Returns the API Key for Azure Document Intelligence if Azure is enabled and a key exists.
     var azureKeyProvided: Bool {
@@ -132,19 +112,4 @@ struct AdvancedSettingsConfig {
         return !llmBaseUrl.isEmpty
     }
 
-    // MARK: - Private
-
-    private func keychainKey(for account: String) -> String {
-        return "\(AdvancedSettingsConfig.keychainService).\(account)"
-    }
-
-    private func _saveToKeychain(_ value: String, key: String) {
-        let fullKey = keychainKey(for: key)
-        _ = KeychainHelper.saveString(key: fullKey, value: value)
-    }
-
-    private func _deleteFromKeychain(key: String) {
-        let fullKey = keychainKey(for: key)
-        _ = KeychainHelper.delete(key: fullKey)
-    }
 }

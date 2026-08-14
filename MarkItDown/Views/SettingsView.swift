@@ -105,7 +105,7 @@ struct SettingsView: View {
                     }
                 }
             } footer: {
-                Text("API keys are stored securely in the macOS Keychain and never written to plain-text files. Supports any OpenAI-compatible endpoint.")
+                Text("API keys are stored locally in app preferences. Supports any OpenAI-compatible endpoint.")
             }
 
             // OCR Plugin
@@ -147,13 +147,13 @@ struct SettingsView: View {
                     }
                 }
             } footer: {
-                Text("API keys are stored securely in the macOS Keychain")
+                Text("API keys are stored locally in app preferences")
             }
         }
         .formStyle(.grouped)
     }
 
-    // MARK: - Keychain-backed bindings
+    // MARK: - API key bindings
 
     /// Two-way binding for the LLM API Key SecureField.
     private var _llmApiKeyBinding: Binding<String> {

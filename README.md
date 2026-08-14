@@ -14,7 +14,7 @@ Drag in your PDFs, Word docs, Excel spreadsheets, PowerPoint presentations, imag
 - **Image extraction** — embedded images from PDF, DOCX, PPTX, and HTML are saved into an `images/` folder next to the Markdown and referenced via relative paths
 - **Markdown preview** — built-in preview sheet for converted files
 - **LLM image description** — optional GPT-4o integration for image content analysis
-- **Keychain security** — API keys stored in macOS Keychain, never in plaintext
+- **Local preferences** — API keys stored in app preferences
 
 ## Supported Formats
 

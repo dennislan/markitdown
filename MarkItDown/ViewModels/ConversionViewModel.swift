@@ -116,8 +116,10 @@ class ConversionViewModel: ObservableObject {
         let pendingFiles = files.filter { $0.status == .pending || $0.status == .failed }
         guard !pendingFiles.isEmpty else { return }
 
-        // All strategies resolve their output under the unified sandbox-authorized directory.
-        guard let outputDirectory = resolveAuthorizedOutputDirectory() else { return }
+        // Output directory is optional: .sameDirectory resolves to the source file's
+        // directory; custom strategies fall back to the source directory when the
+        // saved custom directory is missing or not writable. No dialog is shown.
+        let outputDirectory = customOutputDirectory
 
         isConverting = true
         startTime = Date()
@@ -202,28 +204,6 @@ class ConversionViewModel: ObservableObject {
                   let outputURL = firstCompleted.outputURL {
             NSWorkspace.shared.activateFileViewerSelecting([outputURL])
         }
-    }
-
-    /// Returns the sandbox-authorized output directory, prompting the user to
-    /// select one when it is missing or no longer writable.
-    private func resolveAuthorizedOutputDirectory() -> URL? {
-        if let dir = authorizedOutputDirectory, FileManagerService.isDirectoryWritable(dir) {
-            return dir
-        }
-
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        if let dir = authorizedOutputDirectory, !FileManagerService.isDirectoryWritable(dir) {
-            alert.messageText = String(localized: "Output directory is not accessible. Please choose it again.")
-        } else {
-            alert.messageText = String(localized: "An output directory is required before conversion.")
-        }
-        alert.addButton(withTitle: String(localized: "Choose Output Folder"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        if alert.runModal() == .alertFirstButtonReturn {
-            selectOutputDirectory()
-        }
-        return nil
     }
 
     private func showToast(_ message: String) {

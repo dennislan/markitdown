@@ -314,7 +314,7 @@ actor MarkItDownProxy {
         let escapedPath = filePath.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
 
         var parts = [String]()
-        parts.append("import sys")
+        parts.append("import sys, os")
         parts.append("sys.path.insert(0, \"\(sitePackagesPath)\")")
         parts.append("from markitdown import MarkItDown")
 
@@ -396,7 +396,7 @@ actor MarkItDownProxy {
         let escapedPath = filePath.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
 
         var parts = [String]()
-        parts.append("import sys")
+        parts.append("import sys, os")
         parts.append("sys.path.insert(0, \"\(sitePackagesPath)\")")
         parts.append("from markitdown import MarkItDown")
 

@@ -72,14 +72,20 @@ struct FileManagerService {
     }
 
     func resolveOutputURL(for file: FileItem, strategy: OutputStrategy, outputDirectory: URL?, sourceBaseDirectory: URL?) -> URL? {
-        guard let outputDirectory, Self.isDirectoryWritable(outputDirectory) else { return nil }
+        let sourceDir = file.url.deletingLastPathComponent()
+        let fallback = sourceDir.appendingPathComponent(file.outputFileName)
 
         switch strategy {
-        case .sameDirectory, .customDirectory:
+        case .sameDirectory:
+            return fallback
+
+        case .customDirectory:
+            guard let outputDirectory, Self.isDirectoryWritable(outputDirectory) else { return fallback }
             return outputDirectory.appendingPathComponent(file.outputFileName)
 
         case .customDirectoryPreserveStructure:
-            guard let base = sourceBaseDirectory else { return nil }
+            guard let outputDirectory, Self.isDirectoryWritable(outputDirectory) else { return fallback }
+            guard let base = sourceBaseDirectory else { return fallback }
             let relativePath = file.url.deletingLastPathComponent().path
                 .replacingOccurrences(of: base.path + "/", with: "")
                 .replacingOccurrences(of: base.path, with: "")
