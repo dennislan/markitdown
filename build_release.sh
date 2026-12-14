@@ -47,6 +47,12 @@ if [[ ! -d "${SCRIPT_DIR}/markitdown-env" ]]; then
   exit 1
 fi
 
+# ── Step 0: Update markitdown in the local venv ───────────────────
+info "Updating markitdown in markitdown-env…"
+bash -c "source \"${SCRIPT_DIR}/markitdown-env/bin/activate\" && pip install --upgrade markitdown[all]"
+MARKITDOWN_VERSION=$(bash -c "source \"${SCRIPT_DIR}/markitdown-env/bin/activate\" && python -c 'import importlib.metadata; print(importlib.metadata.version(\"markitdown\"))'")
+success "markitdown updated to ${MARKITDOWN_VERSION}"
+
 # ── Step 1: Xcode build ────────────────────────────────────────────
 info "Building ${SCHEME} (${CONFIGURATION})…"
 
